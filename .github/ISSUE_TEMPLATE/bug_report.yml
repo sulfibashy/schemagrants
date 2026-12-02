@@ -1,0 +1,36 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected and what you got instead.
+    validations:
+      required: true
+  - type: textarea
+    id: spec
+    attributes:
+      label: Smallest spec that shows it
+      description: Remove real names, servers and secrets.
+      render: yaml
+  - type: textarea
+    id: output
+    attributes:
+      label: Command and output
+      render: text
+  - type: dropdown
+    id: adapter
+    attributes:
+      label: Adapter
+      options: [sqlserver, unity_catalog, postgres, snowflake, plugin / other, not adapter-specific]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: schemagrants version
+      placeholder: output of `schemagrants --version`
+    validations:
+      required: true

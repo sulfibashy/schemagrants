@@ -1,0 +1,72 @@
+# Example: one on-prem SQL Server platform and one Databricks Unity Catalog platform.
+# Source data lives in the bronze layer; data products in silver and gold.
+version: 1
+
+naming:
+  group: "{platform}-{schema}-{env}-{access}"   # -> WAREHOUSE-CRM-PR-READER
+  case: upper
+  envs: {prod: PR, nonprod: NP}
+  access: {reader: READER, writer: WRITER}
+  max_length: 64
+
+policies:
+  people_write_in_prod: false
+  require_owner: true
+  prod_envs: [prod]
+
+platforms:
+  warehouse:
+    adapter: sqlserver
+    options:
+      database: STANDARDISED
+      domain: CORP
+    connections:
+      prod: SG_WAREHOUSE_PROD      # reads SG_WAREHOUSE_PROD_ODBC
+      nonprod: SG_WAREHOUSE_NP
+  lakehouse:
+    adapter: unity_catalog
+    options:
+      catalog: bronze
+    env_options:
+      nonprod: {catalog: bronze_dev}
+    connections:
+      prod: SG_LAKEHOUSE_PROD      # reads _SERVER_HOSTNAME, _HTTP_PATH, _TOKEN
+      nonprod: SG_LAKEHOUSE_NP
+
+schemas:
+  # Source data (bronze): the source system team owns and approves access.
+  - name: CRM
+    layer: bronze
+    owner: crm-source-team
+    platforms: [warehouse, lakehouse]
+  - name: PAYMENTS
+    layer: bronze
+    owner: payments-source-team
+    platforms: [warehouse, lakehouse]
+
+  # Data products (silver/gold): the data product team owns and approves access.
+  - name: DA_DP_SALES
+    layer: gold
+    owner: sales-data-product-team
+    platforms: [warehouse]
+    options:
+      database: SALES_TRUSTED       # lives in another database than the default
+
+service_accounts:
+  - name: CORP\svc_ingestion
+    platform: warehouse
+    schemas: [CRM, PAYMENTS]
+    access: writer
+  - name: CORP\svc_airflow_sales
+    platform: warehouse
+    schemas: [DA_DP_SALES]
+    access: writer
+  - name: CORP\svc_powerbi_sales
+    platform: warehouse
+    schemas: [DA_DP_SALES]
+    access: reader
+    envs: [prod]
+  - name: 7f3c2a10-0000-4000-8000-000000000001   # Databricks service principal (application id)
+    platform: lakehouse
+    schemas: [CRM]
+    access: writer

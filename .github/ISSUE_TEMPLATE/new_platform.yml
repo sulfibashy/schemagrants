@@ -1,0 +1,32 @@
+name: New platform adapter
+description: Propose or claim an adapter for another data platform
+labels: [adapter, enhancement]
+body:
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+      placeholder: e.g. BigQuery, Redshift, Fabric Warehouse, Oracle, Trino
+    validations:
+      required: true
+  - type: textarea
+    id: model
+    attributes:
+      label: How reader and writer access would work there
+      description: >-
+        What is the "schema" (schema, dataset, database)? How does a directory group get access
+        (directly, or through a role)? Which privileges make a reader and a writer?
+    validations:
+      required: true
+  - type: textarea
+    id: state
+    attributes:
+      label: Reading current grants
+      description: The query or API that lists grants, so plan and drift can compare.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contributing
+      options:
+        - label: I can build this adapter (see docs/writing-an-adapter.md).
+        - label: I can test it against a real instance.

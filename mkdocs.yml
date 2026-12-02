@@ -1,0 +1,35 @@
+site_name: schemagrants
+site_description: Schema-based access control as code, for any data platform.
+site_url: https://sulfibashy.github.io/schemagrants/
+repo_url: https://github.com/sulfibashy/schemagrants
+repo_name: sulfibashy/schemagrants
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - content.code.copy
+    - search.suggest
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue
+      toggle: {icon: material/brightness-7, name: Dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: blue
+      toggle: {icon: material/brightness-4, name: Light mode}
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc: {permalink: true}
+  - pymdownx.highlight
+  - pymdownx.superfences
+
+nav:
+  - Home: index.md
+  - Writing an adapter: writing-an-adapter.md
+  - Contributing: contributing.md
+  - Changelog: changelog.md
